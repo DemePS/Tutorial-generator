@@ -4,7 +4,7 @@ Production-ready AI agent that analyzes GitHub repositories and generates compre
 
 ## 🚀 Features
 
-- **Multi-Agent System**: 6 specialized LangGraph agents for repository discovery, analysis, and tutorial generation
+- **Single-Agent System**: Single LangGraph agent that uses **5 tools** to orchestrate the entire workflow for repository discovery, analysis, and tutorial generation
 - **Async Processing**: Background job processing with Celery + Redis
 - **Production Ready**: Optimized for Render.com free tier (512MB RAM, 25MB storage)
 - **Cost Optimized**: Uses Claude Haiku only, aggressive caching, sequential processing
