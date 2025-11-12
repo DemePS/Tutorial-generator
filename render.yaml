@@ -1,0 +1,102 @@
+services:
+  # Web Service (FastAPI)
+  - type: web
+    name: tutorial-generator-api
+    env: docker
+    dockerfilePath: ./Dockerfile
+    dockerCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tutorial-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: tutorial-redis
+          type: redis
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          name: tutorial-redis
+          type: redis
+          property: connectionString
+      - key: CELERY_RESULT_BACKEND
+        fromService:
+          name: tutorial-redis
+          type: redis
+          property: connectionString
+      - key: RENDER
+        value: true
+      - key: PORT
+        value: 8000
+      - key: DEBUG
+        value: false
+      - key: LOG_LEVEL
+        value: INFO
+      - key: RATE_LIMIT_PER_HOUR
+        value: 10
+      - key: MAX_CONCURRENT_JOBS
+        value: 3
+      - key: JOB_TIMEOUT_SECONDS
+        value: 600
+      - key: MAX_REPOS
+        value: 3
+      - key: CACHE_TTL_SECONDS
+        value: 86400
+
+  # Background Worker (Celery)
+  - type: worker
+    name: tutorial-generator-worker
+    env: docker
+    dockerfilePath: ./Dockerfile
+    dockerCommand: celery -A app.celery_app worker --loglevel=info --concurrency=1
+    plan: free
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tutorial-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: tutorial-redis
+          type: redis
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          name: tutorial-redis
+          type: redis
+          property: connectionString
+      - key: CELERY_RESULT_BACKEND
+        fromService:
+          name: tutorial-redis
+          type: redis
+          property: connectionString
+      - key: RENDER
+        value: true
+      - key: DEBUG
+        value: false
+      - key: LOG_LEVEL
+        value: INFO
+
+databases:
+  # PostgreSQL Database
+  - name: tutorial-db
+    plan: free
+    databaseName: tutorial_db
+    user: tutorial_user
+
+# Note: Redis is configured as a service reference above
+# If Redis is not available in your region, you may need to:
+# 1. Use a managed Redis service (Upstash, Redis Cloud)
+# 2. Or run Redis in a separate service
+
